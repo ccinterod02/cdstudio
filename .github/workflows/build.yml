@@ -36,7 +36,7 @@ jobs:
         run: |
           west init -l --mf ci/west.yml cdstudio
           west update --narrow --fetch-opt=--depth=1
-          west packages pip --install
+          west packages pip --install --ignore-venv-check
 
       - name: Install the Zephyr SDK
         run: >-

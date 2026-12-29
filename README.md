@@ -6,7 +6,7 @@ Zephyr module with the hardware definitions of the cdstudio PCBs.
 |---|---|---|---|
 | `aquanode` | Shield | Seeed XIAO | Four-channel 12 V irrigation carrier with a TLA2528 ADC |
 
-Built and tested with Zephyr v4.5.0 on the XIAO ESP32-C6.
+CI builds it with Zephyr v4.5.0 for the XIAO ESP32-C6.
 
 ## Use it in a project
 
@@ -37,5 +37,5 @@ The shield describes each channel under the `aquanode_channels` node. See
 ## Contributing
 
 Work goes on a branch from `develop` and reaches it through a pull request.
-`main` only receives pull requests from `develop`. Both need the `build` check,
+By convention, `main` only receives pull requests from `develop`. Both need the `build` check,
 which compiles `tests/aquanode` in the workspace defined by `ci/west.yml`.
