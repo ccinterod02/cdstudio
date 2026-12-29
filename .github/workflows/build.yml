@@ -1,0 +1,49 @@
+name: build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: cdstudio
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y device-tree-compiler gperf ninja-build
+          pip install west==1.5.0
+
+      - name: Fetch Zephyr
+        run: |
+          west init -l --mf ci/west.yml cdstudio
+          west update --narrow --fetch-opt=--depth=1
+          west packages pip --install --ignore-venv-check
+
+      - name: Install the Zephyr SDK
+        run: >-
+          west sdk install --gnu-toolchains riscv64-zephyr-elf --no-hosttools
+          --personal-access-token "$GITHUB_TOKEN"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Build the aquanode shield test
+        run: west build -b xiao_esp32c6/esp32c6/hpcore --shield aquanode cdstudio/tests/aquanode
